@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+}
+
+#box {
+    display: inline-block;
+    padding: 15px 25px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.5);
+
+    color: white;
+    font-size: 50px;
+    font-weight: bold;
+    font-family: Arial;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="box">
+    Total Raised: $<span id="total">0</span>
+</div>
+
+<script>
+const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ13k4P16mnQzlMW_DsNgO5a91AMtp-BzaQn5g9lImbZ5BKHlQ1ka8gZvd8f-LbqQQZDfYmZ9TkQ3HR/pub?output=csv";
+
+async function updateTotal() {
+    const response = await fetch(sheetURL);
+    const data = await response.text();
+
+    const rows = data.split("\n");
+
+    let total = 0;
+
+    // Start from row 1 (skip headers)
+    for (let i = 1; i < rows.length; i++) {
+        let cols = rows[i].split(",");
+
+        let amount = parseFloat(cols[3]); // Column D
+        let confirmed = cols[4];          // Column E
+
+        if (confirmed === "Yes") {
+            total += amount;
+        }
+    }
+
+    document.getElementById("total").innerText = total;
+}
+
+setInterval(updateTotal, 5000);
+updateTotal();
+</script>
+
+</body>
+</html>
